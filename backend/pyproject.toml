@@ -35,6 +35,7 @@ dependencies = [
 [project.optional-dependencies]
 test = [
     "horse-with-no-namespace",
+    "plone.volto",
     "plone.app.testing",
     "plone.restapi[test]",
     "pytest",
