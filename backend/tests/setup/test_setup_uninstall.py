@@ -17,3 +17,16 @@ class TestSetupUninstall:
         from collective.accountexpiry.interfaces import IBrowserLayer
 
         assert IBrowserLayer not in browser_layers
+
+    def test_plugin_removed(self, portal):
+        """The expiry plugin, and the dates it kept, are gone."""
+        from collective.accountexpiry.expiry import PLUGIN_ID
+
+        assert PLUGIN_ID not in portal.acl_users.objectIds()
+
+    def test_field_removed(self):
+        """The Expiry date field is no longer in the user schema."""
+        from collective.accountexpiry.expiry import FIELD
+        from plone.app.users.browser.schemaeditor import serialize_ttw_schema
+
+        assert f'name="{FIELD}"' not in serialize_ttw_schema()

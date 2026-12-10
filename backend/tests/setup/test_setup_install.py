@@ -15,3 +15,9 @@ class TestSetupInstall:
     def test_latest_version(self, profile_last_version):
         """Test latest version of default profile."""
         assert profile_last_version(f"{PACKAGE_NAME}:default") == "1000"
+
+    def test_plugin_installed(self, portal):
+        """The expiry plugin is in acl_users."""
+        from collective.accountexpiry.expiry import PLUGIN_ID
+
+        assert PLUGIN_ID in portal.acl_users.objectIds()

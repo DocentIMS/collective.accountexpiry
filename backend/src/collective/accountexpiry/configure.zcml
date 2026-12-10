@@ -1,6 +1,8 @@
 <configure
     xmlns="http://namespaces.zope.org/zope"
+    xmlns:browser="http://namespaces.zope.org/browser"
     xmlns:i18n="http://namespaces.zope.org/i18n"
+    xmlns:plone="http://namespaces.plone.org/plone"
     i18n_domain="collective.accountexpiry"
     >
 
@@ -11,16 +13,29 @@
       file="permissions.zcml"
       />
 
-
   <include file="dependencies.zcml" />
   <include file="profiles.zcml" />
   <include file="permissions.zcml" />
 
-  <include package=".controlpanels" />
-  <include package=".indexers" />
-  <include package=".serializers" />
-  <include package=".vocabularies" />
+  <!-- The daily job. The view checks that it's called from the server
+       itself or by a Manager. -->
+  <browser:page
+      name="notify-expired-users"
+      for="plone.base.interfaces.siteroot.IPloneSiteRoot"
+      class=".notify.NotifyExpiredUsers"
+      permission="zope2.Public"
+      layer=".interfaces.IBrowserLayer"
+      />
 
-  <!-- -*- extra stuff goes here -*- -->
+  <!-- @userschema without the expiry date for people who can't manage
+       users, so it isn't on their own personal information form. -->
+  <plone:service
+      method="GET"
+      factory=".services.ExpiryAwareUserSchemaGet"
+      for="Products.CMFCore.interfaces.ISiteRoot"
+      permission="zope2.View"
+      layer=".interfaces.IBrowserLayer"
+      name="@userschema"
+      />
 
 </configure>

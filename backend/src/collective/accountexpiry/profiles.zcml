@@ -6,27 +6,20 @@
 
   <genericsetup:registerProfile
       name="default"
-      title="Account Expiry: Install"
-      description="Expiry dates for Plone user accounts: expired accounts can't log in, and people are warned before."
+      title="Account Expiry"
+      description="Expiry dates for user accounts: expired accounts can't log in, and people are warned before."
       provides="Products.GenericSetup.interfaces.EXTENSION"
       directory="profiles/default"
-      />
-
-  <genericsetup:registerProfile
-      name="initial"
-      title="Account Expiry: Example content"
-      description="Create example content to showcase this addon."
-      provides="Products.GenericSetup.interfaces.EXTENSION"
-      directory="profiles/initial"
-      pre_handler=".setuphandlers.initial.create_example_content"
+      post_handler=".install.install"
       />
 
   <genericsetup:registerProfile
       name="uninstall"
       title="Account Expiry: Uninstall"
-      description="Uninstall Account Expiry setup."
+      description="Removes the expiry plugin, its dates, and the Expiry date field."
       provides="Products.GenericSetup.interfaces.EXTENSION"
       directory="profiles/uninstall"
+      post_handler=".install.uninstall"
       />
 
   <!-- Hide Uninstall Profile-->
@@ -34,7 +27,6 @@
       factory=".setuphandlers.HiddenProfiles"
       name="collective.accountexpiry"
       />
-
 
   <include package=".upgrades" />
 

@@ -27,7 +27,6 @@ def asbool(s):
 
 
 DELETE_EXISTING = asbool(os.getenv("DELETE_EXISTING"))
-EXAMPLE_CONTENT = asbool(os.getenv("EXAMPLE_CONTENT", "1"))
 
 app = makerequest(globals()["app"])
 
@@ -68,7 +67,4 @@ if site_id not in app.objectIds():
     portal_setup.runAllImportStepsFromProfile("profile-collective.accountexpiry:default")
     transaction.commit()
 
-    if EXAMPLE_CONTENT:
-        portal_setup.runAllImportStepsFromProfile("profile-collective.accountexpiry:initial")
-        transaction.commit()
     app._p_jar.sync()
