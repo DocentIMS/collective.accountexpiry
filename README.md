@@ -1,148 +1,215 @@
-# Account Expiry 🚀
+# Account Expiry
 
-[![Built with Cookieplone](https://img.shields.io/badge/built%20with-Cookieplone-0083be.svg?logo=cookiecutter)](https://github.com/plone/cookieplone-templates/)
-[![Black code style](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 [![CI](https://github.com/collective/collective.accountexpiry/actions/workflows/main.yml/badge.svg)](https://github.com/collective/collective.accountexpiry/actions/workflows/main.yml)
+[![PyPI](https://img.shields.io/pypi/v/collective.accountexpiry)](https://pypi.org/project/collective.accountexpiry/)
+[![npm](https://img.shields.io/npm/v/@plone-collective/volto-account-expiry)](https://www.npmjs.com/package/@plone-collective/volto-account-expiry)
 
-Expiry dates for Plone user accounts: expired accounts can't log in, and people are warned before.
+Give a Plone user account an expiry date.
+Your volunteers, students and guest editors keep access for as long as they need it, and no longer, without you having to remember to remove them.
 
-## Quick Start 🏁
+- **Accounts stop working on their own.** From the day after the expiry date, the person can't log in. If they're already logged in, the site treats them as a visitor.
+- **Nobody is caught out.** 14 days before, the person and your Managers and Site Administrators get an email, so you can give them longer if they need it. The person gets a second email the day before.
+- **A banner reminds them.** Whenever they're logged in during those 14 days, a banner on every page says when their account expires.
+- **You hear when it happens.** Your Managers and Site Administrators get an email once an account has expired.
+- **Nothing is lost.** Their pages, roles and groups stay. Give them a later date, or clear it, and they can log in again straight away.
+- **Only you can change it.** People can't change their own expiry date, and it isn't on their personal information form.
 
-### Prerequisites ✅
+It works with Plone 6.1 and Volto 18, and comes in two parts that you install together:
 
--   An [operating system](https://6.docs.plone.org/install/create-project-cookieplone.html#prerequisites-for-installation) that runs all the requirements mentioned.
--   [uv](https://6.docs.plone.org/install/create-project-cookieplone.html#uv)
--   [nvm](https://6.docs.plone.org/install/create-project-cookieplone.html#nvm)
--   [Node.js and pnpm](https://6.docs.plone.org/install/create-project.html#node-js) 22
--   [Make](https://6.docs.plone.org/install/create-project-cookieplone.html#make)
--   [Git](https://6.docs.plone.org/install/create-project-cookieplone.html#git)
--   [Docker](https://docs.docker.com/get-started/get-docker/) (optional)
+| Part | Package | What it does |
+| --- | --- | --- |
+| Backend | [`collective.accountexpiry`](./backend/) on PyPI | Keeps the dates, stops expired accounts logging in, and sends the emails |
+| Frontend | [`@plone-collective/volto-account-expiry`](./frontend/) on npm | Shows the banner, and the dates in the Users control panel |
 
+## Install
 
-### Installation 🔧
+### Backend
 
-1.  Clone this repository, then change your working directory.
+1.  Add `collective.accountexpiry` to your backend's dependencies, for example in `pyproject.toml`, and install it.
+2.  In **Site Setup → Add-ons**, install **Account Expiry**.
+    This adds:
+    - an **Expiry date** field to the user schema;
+    - a PAS plugin, `acl_users/user_expiry`, which keeps the dates.
 
-    ```shell
-    git clone git@github.com:collective/collective.accountexpiry.git
-    cd collective.accountexpiry
+    Uninstalling removes both, with the dates.
+
+### Frontend
+
+1.  Add `@plone-collective/volto-account-expiry` to your frontend's `package.json`.
+
+    ```json
+    "dependencies": {
+        "@plone-collective/volto-account-expiry": "*"
+    }
     ```
 
-2.  Install this code base.
+2.  Add it to the add-ons in your `volto.config.js`.
 
-    ```shell
-    make install
+    ```javascript
+    const addons = ['@plone-collective/volto-account-expiry'];
     ```
 
+### The daily emails
 
-### Fire Up the Servers 🔥
+The emails are sent by the `@@notify-expired-users` view.
+Something on your server must call it once a day, such as a cron job or a systemd timer.
+It only runs for a request from the server itself (to `localhost`, with no `X-Forwarded-For` or `X-Real-IP` header), or for a Manager.
 
-1.  Create a new Plone site on your first run.
+With cron, changing `Plone` to your site's id:
 
-    ```shell
-    make backend-create-site
-    ```
+```cron
+# /etc/cron.d/account-expiry
+15 6 * * * plone curl --fail --silent --show-error --max-time 60 http://localhost:8080/Plone/@@notify-expired-users
+```
 
-2.  Start the backend at http://localhost:8080/.
+Or with a systemd timer:
 
-    ```shell
-    make backend-start
-    ```
+```ini
+# /etc/systemd/system/account-expiry.service
+[Unit]
+Description=Email about expiring and expired Plone accounts
 
-3.  In a new shell session, start the frontend at http://localhost:3000/.
+[Service]
+Type=oneshot
+User=plone
+ExecStart=/usr/bin/curl --fail --silent --show-error --max-time 60 http://localhost:8080/Plone/@@notify-expired-users
+```
 
-    ```shell
-    make frontend-start
-    ```
+```ini
+# /etc/systemd/system/account-expiry.timer
+[Unit]
+Description=Daily email about expiring and expired Plone accounts
 
-Voila! Your Plone site should be live and kicking! 🎉
+[Timer]
+OnCalendar=*-*-* 06:15:00
+Persistent=true
 
-### Local Stack Deployment 📦
-
-Deploy a local Docker Compose environment that includes the following.
-
-- Docker images for Backend and Frontend 🖼️
-- A stack with a Traefik router and a PostgreSQL database 🗃️
-- Accessible at [http://collective.accountexpiry.localhost](http://collective.accountexpiry.localhost) 🌐
-
-Run the following commands in a shell session.
+[Install]
+WantedBy=timers.target
+```
 
 ```shell
-make stack-create-site
-make stack-start
+sudo systemctl daemon-reload
+sudo systemctl enable --now account-expiry.timer
 ```
 
-And... you're all set! Your Plone site is up and running locally! 🚀
+- The view replies with how many emails it sent.
+- Each email is sent once per expiry date, so running it more often does no harm.
+- To send any that are due straight away, a Manager can open `https://your.site/++api++/@@notify-expired-users`.
+- The emails come from the site's email address, with Plone's mail settings, and name the site by its title.
+- Managers and Site Administrators get them only if they have an email address and their own account hasn't expired.
 
-## Project structure 🏗️
+## Use
 
-This monorepo consists of the following distinct sections:
+### Set or change a date
 
-- **backend**: Houses the API and Plone installation, utilizing pip instead of buildout, and includes a policy package named collective.accountexpiry.
-- **frontend**: Contains the React (Volto) package.
-- **devops**: Encompasses Docker stack, Ansible playbooks, and cache settings.
-- **docs**: Scaffold for writing documentation for your project.
+1. Go to **Site Setup → Users**.
+2. In the user's row, open the **…** menu and choose **Edit**.
+3. Set **Expiry date**, and save.
 
-### Why this structure? 🤔
+The date then shows under the user's name.
+Once it has passed, it says "Expired" in red.
+You can also set it when you add a user.
 
-- All necessary codebases to run the site are contained within the repository (excluding existing add-ons for Plone and React).
-- Specific GitHub Workflows are triggered based on changes in each codebase (refer to .github/workflows).
-- Simplifies the creation of Docker images for each codebase.
-- Demonstrates Plone installation/setup without buildout.
+### Let someone log in again
 
-## Code quality assurance 🧐
+Change their expiry date to a later day, or clear it, and save.
+If you give them a new date, the warnings start over for that date.
 
-To check your code against quality standards, run the following shell command.
+### Good to know
+
+- The person can log in until the end of their expiry date, in the site's time zone (**Site Setup → Date and Time**).
+- If you set a date less than 14 days away, the first warnings go out on the next daily run.
+  For a date of today or tomorrow, the person gets only the last warning.
+- If the person has no email address, only the Managers and Site Administrators are warned.
+- The person can close the banner, and it comes back once on the day before.
+
+## Settings
+
+### Time zone
+
+The banner and the Users control panel count days in each visitor's own time zone.
+To count them in the site's time zone, as the backend does, set it in your frontend's configuration:
+
+```javascript
+config.settings.accountExpiry = {
+  timeZone: 'America/Chicago',
+};
+```
+
+### Where the banner goes
+
+The banner is in Volto's `aboveContent` slot, which every Volto site has.
+To move it, for example to the top of the page with Volto Light Theme's `aboveHeader` slot:
+
+```javascript
+import ExpiryBanner from '@plone-collective/volto-account-expiry/components/ExpiryBanner';
+
+config.unRegisterSlotComponent('aboveContent', 'AccountExpiryBanner', 0);
+config.registerSlotComponent({
+  slot: 'aboveHeader',
+  name: 'AccountExpiryBanner',
+  component: ExpiryBanner,
+});
+```
+
+### Colours
+
+The banner is yellow, and red on the last day.
+To match your theme, set any of these CSS custom properties:
+
+```css
+:root {
+  --account-expiry-background: #f2efec;
+  --account-expiry-foreground: #5f211f;
+  --account-expiry-border: #762b29;
+  --account-expiry-last-background: #762b29;
+  --account-expiry-last-foreground: #fff;
+  --account-expiry-last-border: #5f211f;
+  --account-expiry-muted: #555; /* the date in the Users control panel */
+  --account-expiry-expired: #b0001a; /* "Expired" in the Users control panel */
+}
+```
+
+## How it works
+
+- **The dates** are kept by the `user_expiry` PAS plugin, as the `expiry_date` user property.
+  The plugin is first in the authentication and properties plugin lists.
+  It refuses a change to the date from anyone without the **Plone Site Setup: Users and Groups** permission, and the add-on's `@userschema` leaves the field out for them.
+- **Logging in:** for an expired account, the plugin blanks the password, the Volto token or the classic session cookie before the other plugins check them, so the request is anonymous.
+- **The banner** reads the logged-in user's own `expiry_date` from `@users/<id>`, and remembers in the browser's local storage that they closed it.
+
+## Develop
+
+You need [uv](https://docs.astral.sh/uv/), Node.js 22 with pnpm, and Make.
 
 ```shell
-make check
+git clone https://github.com/collective/collective.accountexpiry.git
+cd collective.accountexpiry
+make install
+make backend-create-site
+make backend-start     # http://localhost:8080/
+make frontend-start    # in another shell: http://localhost:3000/
 ```
 
-### Format the codebase
+| Command | What it does |
+| --- | --- |
+| `make check` | Runs the linters on both parts |
+| `make format` | Formats both parts |
+| `make test` | Runs the backend and frontend tests |
 
-To format and rewrite the code base, ensuring it adheres to quality standards, run the following shell command.
+Each change needs a news entry in `backend/news/` or `frontend/packages/volto-account-expiry/news/`; see [towncrier](https://towncrier.readthedocs.io/).
 
-```shell
-make format
-```
+## Contribute
 
-| Section | Tool | Description | Configuration |
-| --- | --- | --- | --- |
-| backend | Ruff | Python code formatting, imports sorting  | [`backend/pyproject.toml`](./backend/pyproject.toml) |
-| backend | `zpretty` | XML and ZCML formatting  | -- |
-| frontend | ESLint | Fixes most common frontend issues | [`frontend/.eslintrc.js`](.frontend/.eslintrc.js) |
-| frontend | prettier | Format JS and Typescript code  | [`frontend/.prettierrc`](.frontend/.prettierrc) |
-| frontend | Stylelint | Format Styles (css, less, sass)  | [`frontend/.stylelintrc`](.frontend/.stylelintrc) |
+- [Issue tracker](https://github.com/collective/collective.accountexpiry/issues)
+- [Source code](https://github.com/collective/collective.accountexpiry/)
 
-Formatters can also be run within the `backend` or `frontend` folders.
+## License
 
-### Linting the codebase
-or `lint`:
+The backend is licensed under GPLv2, and the frontend under the MIT license.
 
- ```shell
-make lint
-```
+## Credits
 
-| Section | Tool | Description | Configuration |
-| --- | --- | --- | --- |
-| backend | Ruff | Checks code formatting, imports sorting  | [`backend/pyproject.toml`](./backend/pyproject.toml) |
-| backend | Pyroma | Checks Python package metadata  | -- |
-| backend | check-python-versions | Checks Python version information  | -- |
-| backend | `zpretty` | Checks XML and ZCML formatting  | -- |
-| frontend | ESLint | Checks JS / Typescript lint | [`frontend/.eslintrc.js`](.frontend/.eslintrc.js) |
-| frontend | prettier | Check JS / Typescript formatting  | [`frontend/.prettierrc`](.frontend/.prettierrc) |
-| frontend | Stylelint | Check Styles (css, less, sass) formatting  | [`frontend/.stylelintrc`](.frontend/.stylelintrc) |
-
-Linters can be run individually within the `backend` or `frontend` folders.
-
-## Internationalization 🌐
-
-Generate translation files for Plone and Volto with ease:
-
-```shell
-make i18n
-```
-
-## Credits and acknowledgements 🙏
-
-Generated using [Cookieplone (2.0.2)](https://github.com/plone/cookieplone) and [cookieplone-templates (61ec977)](https://github.com/plone/cookieplone-templates/commit/61ec977aaa3d6fd53074680db5f1c6fc7bb59314) on 2026-12-10 08:40:40.456426. A special thanks to all contributors and supporters!
+Written for the [International Medieval Sermon Studies Society](https://new.imsss.net/).
+Generated with [Cookieplone](https://github.com/plone/cookieplone).

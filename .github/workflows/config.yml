@@ -21,9 +21,6 @@ on:
       devops:
         description: "Flag reporting if we should run the devops jobs"
         value: ${{ jobs.config.outputs.devops }}
-      docs:
-        description: "Flag reporting if we should run the docs jobs"
-        value: ${{ jobs.config.outputs.docs }}
       frontend:
         description: "Flag reporting if we should run the frontend jobs"
         value: ${{ jobs.config.outputs.frontend }}
@@ -74,7 +71,6 @@ jobs:
       acceptance: ${{ steps.filter.outputs.acceptance }}
       backend: ${{ steps.filter.outputs.backend }}
       devops: ${{ steps.filter.outputs.devops }}
-      docs: ${{ steps.filter.outputs.docs }}
       frontend: ${{ steps.filter.outputs.frontend }}
       base-tag: ${{ steps.vars.outputs.base-tag }}
       plone-version: ${{ steps.vars.outputs.plone-version }}
@@ -128,10 +124,6 @@ jobs:
               - '.github/workflows/backend*'
             devops:
               - 'devops/**'
-            docs:
-              - '.readthedocs.yaml'
-              - 'docs/**'
-              - '.github/workflows/docs.yaml'
             frontend:
               - 'frontend/**'
               - '.github/workflows/frontend*'
@@ -143,7 +135,6 @@ jobs:
               - '.github/**'
               - '.vscode/**'
               - 'devops/**'
-              - 'docs/**'
               - 'docker-compose.yml'
               - 'README.md'
 
@@ -161,7 +152,6 @@ jobs:
           echo 'Paths - acceptance: ${{ steps.filter.outputs.acceptance }}'
           echo 'Paths - backend: ${{ steps.filter.outputs.backend }}'
           echo 'Paths - devops: ${{ steps.filter.outputs.devops }}'
-          echo 'Paths - docs: ${{ steps.filter.outputs.docs }}'
           echo 'Paths - frontend: ${{ steps.filter.outputs.frontend }}'
           echo 'Paths - changelog-backend: ${{ steps.filter.outputs.changelog-backend }}'
           echo 'Paths - changelog-frontend: ${{ steps.filter.outputs.changelog-frontend }}'

@@ -86,10 +86,6 @@ backend-build:  ## Build Backend
 backend-create-site: ## Create a Plone site with default content
 	$(MAKE) -C "./backend/" create-site
 
-.PHONY: backend-update-example-content
-backend-update-example-content: ## Export example content inside package
-	$(MAKE) -C "./backend/" update-example-content
-
 .PHONY: backend-start
 backend-start: ## Start Plone Backend
 	$(MAKE) -C "./backend/" start

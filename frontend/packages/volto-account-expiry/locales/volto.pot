@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Plone\n"
-"POT-Creation-Date: 2024-03-22T12:43:34.158Z\n"
+"POT-Creation-Date: 2026-12-11T05:21:00.955Z\n"
 "Last-Translator: Plone i18n <plone-i18n@lists.sourceforge.net>\n"
 "Language-Team: Plone i18n <plone-i18n@lists.sourceforge.net>\n"
 "Content-Type: text/plain; charset=utf-8\n"
@@ -12,3 +12,43 @@ msgstr ""
 "Language-Name: English\n"
 "Preferred-Encodings: utf-8\n"
 "Domain: volto\n"
+
+#. Default: "Close"
+#: components/ExpiryBanner
+msgid "Close"
+msgstr ""
+
+#. Default: "Expired {date}"
+#: components/UserExpiry
+msgid "Expired {date}"
+msgstr ""
+
+#. Default: "Expires {date}"
+#: components/UserExpiry
+msgid "Expires {date}"
+msgstr ""
+
+#. Default: "This account has expired: the user can't log in."
+#: components/UserExpiry
+msgid "This account has expired: the user can't log in."
+msgstr ""
+
+#. Default: "To keep it, ask the site administrators to extend it."
+#: components/ExpiryBanner
+msgid "To keep it, ask the site administrators to extend it."
+msgstr ""
+
+#. Default: "Your account on this site expires at the end of today, {date}."
+#: components/ExpiryBanner
+msgid "Your account on this site expires at the end of today, {date}."
+msgstr ""
+
+#. Default: "Your account on this site expires at the end of tomorrow, {date}."
+#: components/ExpiryBanner
+msgid "Your account on this site expires at the end of tomorrow, {date}."
+msgstr ""
+
+#. Default: "Your account on this site expires at the end of {date}, in {days} days."
+#: components/ExpiryBanner
+msgid "Your account on this site expires at the end of {date}, in {days} days."
+msgstr ""

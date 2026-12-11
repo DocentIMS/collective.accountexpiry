@@ -46,9 +46,7 @@ site_id = "Plone"
 payload = {
     "title": "Account Expiry",
     "profile_id": _DEFAULT_PROFILE,
-
     "distribution_name": "volto",
-
     "setup_content": False,
     "default_language": "en",
     "portal_timezone": "UTC",
@@ -64,7 +62,9 @@ if site_id not in app.objectIds():
     transaction.commit()
 
     portal_setup: SetupTool = site.portal_setup
-    portal_setup.runAllImportStepsFromProfile("profile-collective.accountexpiry:default")
+    portal_setup.runAllImportStepsFromProfile(
+        "profile-collective.accountexpiry:default"
+    )
     transaction.commit()
 
     app._p_jar.sync()

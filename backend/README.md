@@ -1,87 +1,37 @@
 # collective.accountexpiry
 
-Expiry dates for Plone user accounts: expired accounts can't log in, and people are warned before.
+Give a Plone user account an expiry date.
+Your volunteers, students and guest editors keep access for as long as they need it, and no longer, without you having to remember to remove them.
 
-## Features
+- **Accounts stop working on their own.** From the day after the expiry date, the person can't log in. If they're already logged in, the site treats them as a visitor.
+- **Nobody is caught out.** 14 days before, the person and your Managers and Site Administrators get an email. The person gets a second email the day before.
+- **You hear when it happens.** Your Managers and Site Administrators get an email once an account has expired.
+- **Nothing is lost.** Their pages, roles and groups stay. Give them a later date, or clear it, and they can log in again straight away.
+- **Only you can change it.** People can't change their own expiry date.
 
-TODO: List our awesome features
+This is the backend, for Plone 6.1.
+Install it with its Volto frontend, [`@plone-collective/volto-account-expiry`](https://www.npmjs.com/package/@plone-collective/volto-account-expiry), which shows a warning banner and the dates in the Users control panel.
 
-## Installation
+## Install
 
-Install collective.accountexpiry with uv.
+1.  Add `collective.accountexpiry` to your backend's dependencies, and install it.
+2.  In **Site Setup → Add-ons**, install **Account Expiry**.
+    This adds an **Expiry date** field to the user schema, and a PAS plugin, `acl_users/user_expiry`, which keeps the dates.
+3.  Have your server call `@@notify-expired-users` once a day, to send the emails:
 
-```shell
-uv add collective.accountexpiry
-```
+    ```cron
+    15 6 * * * plone curl --fail --silent --show-error --max-time 60 http://localhost:8080/Plone/@@notify-expired-users
+    ```
 
-Create the Plone site.
+    It only runs for a request from the server itself, or for a Manager.
 
-```shell
-make create-site
-```
+The [full documentation](https://github.com/collective/collective.accountexpiry#readme) covers setting dates, a systemd timer for the emails, and the frontend settings.
 
 ## Contribute
 
 - [Issue tracker](https://github.com/collective/collective.accountexpiry/issues)
 - [Source code](https://github.com/collective/collective.accountexpiry/)
 
-### Prerequisites ✅
-
--   An [operating system](https://6.docs.plone.org/install/create-project-cookieplone.html#prerequisites-for-installation) that runs all the requirements mentioned.
--   [uv](https://6.docs.plone.org/install/create-project-cookieplone.html#uv)
--   [Make](https://6.docs.plone.org/install/create-project-cookieplone.html#make)
--   [Git](https://6.docs.plone.org/install/create-project-cookieplone.html#git)
--   [Docker](https://docs.docker.com/get-started/get-docker/) (optional)
-
-### Installation 🔧
-
-1.  Clone this repository.
-
-    ```shell
-    git clone git@github.com:collective/collective.accountexpiry.git
-    cd collective.accountexpiry/backend
-    ```
-
-2.  Install this code base.
-
-    ```shell
-    make install
-    ```
-
-
-### Add features using `plonecli` or `bobtemplates.plone`
-
-This package provides markers as strings (`<!-- extra stuff goes here -->`) that are compatible with [`plonecli`](https://github.com/plone/plonecli) and [`bobtemplates.plone`](https://github.com/plone/bobtemplates.plone).
-These markers act as hooks to add all kinds of features through subtemplates, including behaviors, control panels, upgrade steps, or other subtemplates from `bobtemplates.plone`.
-`plonecli` is a command line client for `bobtemplates.plone`, adding autocompletion and other features.
-
-To add a feature as a subtemplate to your package, use the following command pattern.
-
-```shell
-make add <template_name>
-```
-
-For example, you can add a content type to your package with the following command.
-
-```shell
-make add content_type
-```
-
-You can add a behavior with the following command.
-
-```shell
-make add behavior
-```
-
-```{seealso}
-You can check the list of available subtemplates in the [`bobtemplates.plone` `README.md` file](https://github.com/plone/bobtemplates.plone/?tab=readme-ov-file#provided-subtemplates).
-See also the documentation of [Mockup and Patternslib](https://6.docs.plone.org/classic-ui/mockup.html) for how to build the UI toolkit for Classic UI.
-```
-
 ## License
 
 The project is licensed under GPLv2.
-
-## Credits and acknowledgements 🙏
-
-Generated using [Cookieplone (2.0.2)](https://github.com/plone/cookieplone) and [cookieplone-templates (61ec977)](https://github.com/plone/cookieplone-templates/commit/61ec977aaa3d6fd53074680db5f1c6fc7bb59314) on 2026-12-10 08:40:40.456426. A special thanks to all contributors and supporters!

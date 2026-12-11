@@ -1,194 +1,78 @@
 # Account Expiry (@plone-collective/volto-account-expiry)
 
-Expiry dates for Plone user accounts: expired accounts can't log in, and people are warned before.
-
 [![npm](https://img.shields.io/npm/v/@plone-collective/volto-account-expiry)](https://www.npmjs.com/package/@plone-collective/volto-account-expiry)
-[![](https://img.shields.io/badge/-Storybook-ff4785?logo=Storybook&logoColor=white&style=flat-square)](https://collective.github.io/volto-account-expiry/)
 [![CI](https://github.com/collective/collective.accountexpiry/actions/workflows/main.yml/badge.svg)](https://github.com/collective/collective.accountexpiry/actions/workflows/main.yml)
 
+Give a Plone user account an expiry date.
+This is the Volto 18 frontend of [`collective.accountexpiry`](https://pypi.org/project/collective.accountexpiry/), which you need on the backend.
 
-## Features
+- **A banner reminds people.** Whenever someone is logged in during the last 14 days of their account, a banner on every page says when it expires. They can close it, and it comes back once on the day before.
+- **You see every date.** The Users control panel shows each account's expiry date under the user's name, and "Expired" in red once it has passed.
+- **It fits your site.** Choose the time zone, where the banner goes, and its colours.
 
-<!-- List your awesome features here -->
+## Install
 
-## Installation
+1.  Add `@plone-collective/volto-account-expiry` to your frontend's `package.json`.
 
-To install your project, you must choose the method appropriate to your version of Volto.
-
-
-### Volto 18 and later
-
-Add `@plone-collective/volto-account-expiry` to your `package.json`.
-
-```json
-"dependencies": {
-    "@plone-collective/volto-account-expiry": "*"
-}
-```
-
-Add `@plone-collective/volto-account-expiry` to your `volto.config.js`.
-
-```javascript
-const addons = ['@plone-collective/volto-account-expiry'];
-```
-
-If this package provides a Volto theme, and you want to activate it, then add the following to your `volto.config.js`.
-
-```javascript
-const theme = '@plone-collective/volto-account-expiry';
-```
-
-### Volto 17 and earlier
-
-Create a new Volto project.
-You can skip this step if you already have one.
-
-```
-npm install -g yo @plone/generator-volto
-yo @plone/volto my-volto-project --addon @plone-collective/volto-account-expiry
-cd my-volto-project
-```
-
-Add `@plone-collective/volto-account-expiry` to your `package.json`.
-
-```JSON
-"addons": [
-    "@plone-collective/volto-account-expiry"
-],
-
-"dependencies": {
-    "@plone-collective/volto-account-expiry": "*"
-}
-```
-
-Download and install the new add-on.
-
-```
-yarn install
-```
-
-Start Volto.
-
-```
-yarn start
-```
-
-## Test installation
-
-Visit http://localhost:3000/ in a browser, login, and check the awesome new features.
-
-
-## Development
-
-The development of this add-on is done in isolation using pnpm workspaces, the latest `mrs-developer`, and other Volto core improvements.
-For these reasons, it only works with pnpm and Volto 18.
-
-
-### Prerequisites ✅
-
--   An [operating system](https://6.docs.plone.org/install/create-project-cookieplone.html#prerequisites-for-installation) that runs all the requirements mentioned.
--   [nvm](https://6.docs.plone.org/install/create-project-cookieplone.html#nvm)
--   [Node.js and pnpm](https://6.docs.plone.org/install/create-project.html#node-js) 22
--   [Make](https://6.docs.plone.org/install/create-project-cookieplone.html#make)
--   [Git](https://6.docs.plone.org/install/create-project-cookieplone.html#git)
--   [Docker](https://docs.docker.com/get-started/get-docker/) (optional)
-
-### Installation 🔧
-
-1.  Clone this repository, then change your working directory.
-
-    ```shell
-    git clone git@github.com:collective/collective.accountexpiry.git
-    cd collective.accountexpiry/frontend
+    ```json
+    "dependencies": {
+        "@plone-collective/volto-account-expiry": "*"
+    }
     ```
 
-2.  Install this code base.
+2.  Add it to the add-ons in your `volto.config.js`.
 
-    ```shell
-    make install
+    ```javascript
+    const addons = ['@plone-collective/volto-account-expiry'];
     ```
 
+## Settings
 
-### Make convenience commands
+To count days in the site's time zone, as the backend does, instead of each visitor's:
 
-Run `make help` to list the available Make commands.
+```javascript
+config.settings.accountExpiry = {
+  timeZone: 'America/Chicago',
+};
+```
 
+The banner is in Volto's `aboveContent` slot.
+To move it, for example to Volto Light Theme's `aboveHeader` slot:
 
-### Set up development environment
+```javascript
+import ExpiryBanner from '@plone-collective/volto-account-expiry/components/ExpiryBanner';
 
-Install package requirements.
+config.unRegisterSlotComponent('aboveContent', 'AccountExpiryBanner', 0);
+config.registerSlotComponent({
+  slot: 'aboveHeader',
+  name: 'AccountExpiryBanner',
+  component: ExpiryBanner,
+});
+```
+
+Its colours are CSS custom properties, such as `--account-expiry-background`; the [full documentation](https://github.com/collective/collective.accountexpiry#colours) lists them all.
+
+## Develop
+
+This add-on is developed with pnpm workspaces and Volto 18; you need Node.js 22, pnpm and Make.
 
 ```shell
+git clone https://github.com/collective/collective.accountexpiry.git
+cd collective.accountexpiry
 make install
+make backend-create-site
+make backend-start          # http://localhost:8080/
+cd frontend && make start   # in another shell: http://localhost:3000/
 ```
 
-### Start developing
+In `frontend/`:
 
-Start the backend.
-
-```shell
-make backend-docker-start
-```
-
-In a separate terminal session, start the frontend.
-
-```shell
-make start
-```
-
-### Lint code
-
-Run ESlint, Prettier, and Stylelint in analyze mode.
-
-```shell
-make lint
-```
-
-### Format code
-
-Run ESlint, Prettier, and Stylelint in fix mode.
-
-```shell
-make format
-```
-
-### i18n
-
-Extract the i18n messages to locales.
-
-```shell
-make i18n
-```
-
-### Unit tests
-
-Run unit tests.
-
-```shell
-make test
-```
-
-### Run Cypress tests
-
-Run each of these steps in separate terminal sessions.
-
-In the first session, start the frontend in development mode.
-
-```shell
-make acceptance-frontend-dev-start
-```
-
-In the second session, start the backend acceptance server.
-
-```shell
-make acceptance-backend-start
-```
-
-In the third session, start the Cypress interactive test runner.
-
-```shell
-make acceptance-test
-```
+| Command | What it does |
+| --- | --- |
+| `make lint` | Runs ESLint, Prettier and Stylelint |
+| `make format` | Fixes what they can |
+| `make test` | Runs the unit tests |
+| `make i18n` | Updates the translation files |
 
 ## License
 
