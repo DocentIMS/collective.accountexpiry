@@ -14,7 +14,7 @@ Your volunteers, students and guest editors keep access for as long as they need
 - **Nothing is lost.** Their pages, roles and groups stay. Give them a later date, or clear it, and they can log in again straight away.
 - **Only you can change it.** People can't change their own expiry date, and it isn't on their personal information form.
 
-It works with Plone 6.1 and Volto 18, and comes in two parts that you install together:
+It works with Plone 6.0, 6.1 and 6.2, and Volto 18, and comes in two parts that you install together:
 
 | Part | Package | What it does |
 | --- | --- | --- |

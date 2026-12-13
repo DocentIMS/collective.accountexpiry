@@ -9,7 +9,7 @@ Your volunteers, students and guest editors keep access for as long as they need
 - **Nothing is lost.** Their pages, roles and groups stay. Give them a later date, or clear it, and they can log in again straight away.
 - **Only you can change it.** People can't change their own expiry date.
 
-This is the backend, for Plone 6.1.
+This is the backend, for Plone 6.0, 6.1 and 6.2.
 Install it with its Volto frontend, [`@plone-collective/volto-account-expiry`](https://www.npmjs.com/package/@plone-collective/volto-account-expiry), which shows a warning banner and the dates in the Users control panel.
 
 ## Install
