@@ -122,11 +122,15 @@ jobs:
             backend:
               - 'backend/**'
               - '.github/workflows/backend*'
+              - '.github/workflows/config.yml'
+              - '.github/workflows/main.yml'
             devops:
               - 'devops/**'
             frontend:
               - 'frontend/**'
               - '.github/workflows/frontend*'
+              - '.github/workflows/config.yml'
+              - '.github/workflows/main.yml'
             changelog-backend:
               - 'backend/**'
             changelog-frontend:
