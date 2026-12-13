@@ -7,3 +7,10 @@
 -->
 
 <!-- towncrier release notes start -->
+
+## 1.0.0 (2026-12-13)
+
+
+### Documentation
+
+- Add the README, and remove the empty docs scaffold. @tkimnguyen

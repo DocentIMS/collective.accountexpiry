@@ -1,6 +1,6 @@
 {
   "name": "@plone-collective/volto-account-expiry",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0",
   "description": "Expiry dates for Plone user accounts: expired accounts can't log in, and people are warned before.",
   "main": "src/index.ts",
   "license": "MIT",

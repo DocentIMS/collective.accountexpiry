@@ -7,3 +7,10 @@
 -->
 
 <!-- towncrier release notes start -->
+
+## 1.0.0 (2026-12-13)
+
+
+### Feature
+
+- Show a banner to people whose account expires soon, and each account's expiry date in the Users control panel. @tkimnguyen

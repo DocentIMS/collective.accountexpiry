@@ -1,6 +1,6 @@
 {
   "name": "@plone-collective/volto-account-expiry-dev",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0",
   "description": "Expiry dates for Plone user accounts: expired accounts can't log in, and people are warned before.",
   "author": "T. Kim Nguyen",
   "homepage": "https://github.com/collective/collective.accountexpiry",
