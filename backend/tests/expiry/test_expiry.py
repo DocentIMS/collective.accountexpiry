@@ -130,7 +130,11 @@ class TestSettingTheDate:
         assert plugin.get_expiry("eliza") == days(30)
         user = boss.get("@users/eliza").json()
         assert user[FIELD] == days(30)
-        listed = {u["id"]: u for u in boss.get("@users").json()}
+        listed = boss.get("@users").json()
+        if isinstance(listed, dict):
+            # plone.restapi 10 lists users in batches, under "items".
+            listed = listed["items"]
+        listed = {u["id"]: u for u in listed}
         assert listed["eliza"][FIELD] == days(30)
         assert listed["editor"][FIELD] in ("", None)
 
@@ -329,7 +333,7 @@ class TestNotifications:
         assert "eliza@example.org" in body
         assert "on Example Society expired at the end of" in body
         # The site's public address isn't known here, so there's no link.
-        assert "in the Users control panel.\n" in body
+        assert body.rstrip().endswith("in the Users control panel.")
         assert "http" not in body
         # Not again.
         sent, messages = self.run(portal)
@@ -444,9 +448,9 @@ class TestTheLink:
     def test_classic(self, portal):
         from collective.accountexpiry.notify import users_url
 
-        portal.REQUEST.setServerURL("https", "intranet.example.org", "443")
+        portal.REQUEST.setServerURL("https", "intranet.example.org", "8443")
         assert users_url() == (
-            f"https://intranet.example.org/{portal.getId()}/@@usergroup-userprefs"
+            f"https://intranet.example.org:8443/{portal.getId()}/@@usergroup-userprefs"
         )
 
     def test_volto(self, portal):
@@ -464,9 +468,9 @@ class TestTheLink:
         from collective.accountexpiry.notify import users_url
 
         self.volto("http://localhost:3000")
-        portal.REQUEST.setServerURL("https", "www.example.org", "443")
+        portal.REQUEST.setServerURL("https", "www.example.org", "8443")
         assert users_url() == (
-            f"https://www.example.org/{portal.getId()}/controlpanel/users"
+            f"https://www.example.org:8443/{portal.getId()}/controlpanel/users"
         )
 
 

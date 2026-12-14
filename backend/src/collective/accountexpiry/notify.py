@@ -161,8 +161,9 @@ def admin_emails(exclude=(), admins=None):
 
 
 def is_local_url(url):
+    """Whether an address is this machine's own, or isn't an address at all."""
     host = urlparse(url if "//" in url else f"//{url}").hostname or ""
-    return host in LOCAL_HOSTS or host.endswith(".localhost")
+    return not host or host in LOCAL_HOSTS or host.endswith(".localhost")
 
 
 def users_url():
