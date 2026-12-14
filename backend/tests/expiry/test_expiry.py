@@ -707,6 +707,40 @@ class TestClassicForms:
         assert "form.widgets.fullname" in page
         assert f"form.widgets.{FIELD}" not in page
 
+    def test_form_opens_for_a_user_with_a_date(self, portal, boss):
+        """The date is kept as text, which the date widget can't take."""
+        set_expiry(boss, "eliza", days(30))
+        for user_id in ("boss", "siteadmin"):
+            page = self.page(portal, user_id, "@@user-information?userid=eliza")
+            assert f'name="form.widgets.{FIELD}"' in page
+            assert f'value="{days(30)}"' in page
+        # Their own form still opens too, without it.
+        page = self.page(portal, "eliza", "@@personal-information")
+        assert f"form.widgets.{FIELD}" not in page
+
+    def test_admin_saves_a_date_on_the_form(self, portal, plugin):
+        import re
+
+        with session(portal, "siteadmin") as s:
+            s.headers["Accept"] = "text/html"
+            page = s.get("@@user-information?userid=eliza").text
+            token = re.search(r'name="_authenticator" value="([^"]+)"', page)
+            response = s.post(
+                "@@user-information?userid=eliza",
+                data={
+                    "form.widgets.fullname": "Eliza Member",
+                    "form.widgets.email": "eliza@example.org",
+                    f"form.widgets.{FIELD}": days(20),
+                    "form.buttons.save": "Save",
+                    "_authenticator": token.group(1),
+                },
+            )
+        assert response.status_code == 200, response.text[:500]
+        transaction.begin()
+        assert plugin.get_expiry("eliza") == days(20)
+        # And it's the user in the form whose date changed, not the admin's.
+        assert plugin.get_expiry("siteadmin") == ""
+
     def test_on_the_form_for_admins(self, portal):
         for user_id in ("boss", "siteadmin"):
             page = self.page(portal, user_id, "@@user-information?userid=eliza")
